@@ -18,10 +18,6 @@ on:
         description: '觸發原因（選填，僅供紀錄）'
         required: false
         default: ''
-  
-  schedule:
-    # 設定排程：每天 UTC 18:30 (相當於 UTC+8 臺北時間凌晨 02:30) 執行
-    - cron: '30 18 * * *'
 
   repository_dispatch:     # 允許透過 GitHub API 從網站後台觸發
     types: [refresh-bylaws]
