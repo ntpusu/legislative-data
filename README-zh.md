@@ -35,7 +35,7 @@
 
 `data/statutes/` 是備份，**不是正式資料**，條文以正式公布版本為準。
 
-- 共通法規與三峽校區法規，每日從三峽校區學生議會的[法規資料庫](https://ntpusp.github.io/Parliamentspage/Law/)備份。各系學會法規不在備份範圍內。
+- 共通法規與三峽校區法規，每週從三峽校區學生議會的[法規資料庫](https://ntpusp.github.io/Parliamentspage/Law/)備份。各系學會法規不在備份範圍內。
 - 臺北校區法規（`4301`、`4302`、`5105`）與草案（`6999`）不會自動更新。
 - 檔名為本會四位數法規代碼；front matter 的 `parliamentCode` 為學生議會法規資料庫的代碼（如 `L013`）。沒有 `parliamentCode` 的檔案不會被自動更新。
 - 學生議會新增法規時，會先以其代碼存檔（如 `L049.md`），並在 GitHub Actions 顯示警告。請編列四位數代碼後將檔案改名，下次備份時就會列入 `statute-list.json`。

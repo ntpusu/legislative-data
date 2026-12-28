@@ -35,7 +35,7 @@ When a script detects substantive changes through comparison, GitHub Actions aut
 
 `data/statutes/` is a backup, **not official data**. The officially promulgated versions prevail.
 
-- University-wide and Sanxia Campus statutes are backed up daily from the Sanxia Campus Student Parliament's [statute database](https://ntpusp.github.io/Parliamentspage/Law/). Statutes of departmental student associations are out of scope.
+- University-wide and Sanxia Campus statutes are backed up weekly from the Sanxia Campus Student Parliament's [statute database](https://ntpusp.github.io/Parliamentspage/Law/). Statutes of departmental student associations are out of scope.
 - Taipei Campus statutes (`4301`, `4302`, `5105`) and the draft (`6999`) are not updated automatically.
 - Files are named after our four-digit statute codes. `parliamentCode` in the front matter is the code used by the Student Parliament's database (e.g. `L013`). Files without `parliamentCode` are never updated automatically.
 - A statute newly added by the Student Parliament is first saved under its own code (e.g. `L049.md`) with a warning in GitHub Actions. Assign a four-digit code and rename the file; the next backup will add it to `statute-list.json`.

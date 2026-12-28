@@ -3,7 +3,7 @@
 # 從三峽校區學生議會的法規資料庫備份共通法規與三峽校區法規（僅供備查，不是正式資料）
 #
 # 觸發時機：
-#   1. 自動執行：每天凌晨 2:30（臺北時間）
+#   1. 自動執行：每週一凌晨 2:30（臺北時間）
 #   2. 在 GitHub Actions 頁面手動按下 "Run workflow" 按鈕
 #   3. 網站後台透過 GitHub API 觸發（repository_dispatch，event type: refresh-statutes）
 
@@ -16,13 +16,13 @@ on:
   workflow_dispatch:
     inputs:
       reason:
-        description: '觸發原因（選填，僅供紀錄）'
+        description: "觸發原因（選填，僅供紀錄）"
         required: false
-        default: ''
+        default: ""
 
   schedule:
-    # 每天 UTC 18:30（臺北時間凌晨 2:30）
-    - cron: '30 18 * * *'
+    # 每週日 UTC 18:30（臺北時間週一凌晨 2:30）
+    - cron: "30 18 * * 0"
 
   repository_dispatch:
     types: [refresh-statutes]
@@ -48,8 +48,8 @@ jobs:
       - name: 3. 設定 Node.js 環境
         uses: actions/setup-node@v6
         with:
-          node-version: '24'
-          cache: 'pnpm'
+          node-version: "24"
+          cache: "pnpm"
 
       - name: 4. 安裝相依套件
         run: pnpm install --frozen-lockfile
