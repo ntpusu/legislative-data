@@ -1,23 +1,23 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import matter from 'gray-matter';
+import { parseFrontmatter } from './lib/parseFrontmatter.mjs';
 
 /**
- * 解析 .md 檔案中的 YAML front matter
+ * 讀取法規 .md 檔案的 front matter，並確認具有 titleShort 欄位
  * @param {string} filePath
  * @returns {object|null}
  */
-function parseFrontMatter(filePath) {
+function readBylawFrontmatter(filePath) {
   try {
     const content = fs.readFileSync(filePath, 'utf8');
-    const parsed = matter(content);
+    const { data } = parseFrontmatter(content);
 
-    if (!parsed.data || !parsed.data.titleShort) {
+    if (!data.titleShort) {
       console.warn(`檔案 ${filePath} 缺少 titleShort 欄位`);
       return null;
     }
 
-    return parsed.data;
+    return data;
   } catch (error) {
     console.error(`解析檔案 ${filePath} 時發生錯誤:`, error.message);
     return null;
@@ -48,7 +48,7 @@ function scanRegulations() {
       const filePath = path.join(regulationsDir, file);
       const lawId = parseInt(file.replace('.md', ''), 10);
 
-      const frontMatter = parseFrontMatter(filePath);
+      const frontMatter = readBylawFrontmatter(filePath);
       if (frontMatter && frontMatter.titleShort) {
         lawList.push([lawId, frontMatter.titleShort]);
       } else {
@@ -111,4 +111,4 @@ function main() {
 
 main();
 
-export { parseFrontMatter, scanRegulations, writeJsonList, main };
+export { readBylawFrontmatter, scanRegulations, writeJsonList, main };
