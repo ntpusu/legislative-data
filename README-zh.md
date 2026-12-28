@@ -21,8 +21,8 @@
   - `bill_latestTerm.json`：最新屆次之議案資料。
   - `bill_pastTerms.json`：歷屆之議案資料歸檔。
   - `committeeReports.json`：各委員會政策建議報告與學生會回覆。
-  - `bylaw-list.json`：自治法規清單。
-  - `bylaws/**.md`：自治法規文字檔。
+  - `statute-list.json`：自治法規清單。
+  - `statutes/**.md`：自治法規文字檔（備份，見下方說明）。
   - `representatives.json`：各會議學生代表名冊、席次分配、代表名單。
 
 ## 自動化工作流機制
@@ -30,6 +30,15 @@
 本專案利用 GitHub Actions 進行資料的自動化維護。排程任務會定期執行 `scripts/` 目錄下的程式，自動從 Google Workplaces 獲取並處理最新議事內容。
 
 當腳本比對發現資料有實質更新時，GitHub Actions 會自動將變更寫入 `data/` 目錄中的 JSON 檔案，並自動產生 Commit 推送至本儲存庫，確保資料庫狀態常保最新，減少人工介入維護的成本。
+
+### 自治法規備份
+
+`data/statutes/` 是備份，**不是正式資料**，條文以正式公布版本為準。
+
+- 共通法規與三峽校區法規，每日從三峽校區學生議會的[法規資料庫](https://ntpusp.github.io/Parliamentspage/Law/)備份。各系學會法規不在備份範圍內。
+- 臺北校區法規（`4301`、`4302`、`5105`）與草案（`6999`）不會自動更新。
+- 檔名為本會四位數法規代碼；front matter 的 `parliamentCode` 為學生議會法規資料庫的代碼（如 `L013`）。沒有 `parliamentCode` 的檔案不會被自動更新。
+- 學生議會新增法規時，會先以其代碼存檔（如 `L049.md`），並在 GitHub Actions 顯示警告。請編列四位數代碼後將檔案改名，下次備份時就會列入 `statute-list.json`。
 
 ## 系統整合與資料獲取
 
@@ -46,6 +55,6 @@ https://cdn.jsdelivr.net/gh/ntpusu/legislative-data@main/data/{filename}
 
 ## 維護單位
 
-本儲存庫的資料，學生代表名冊由三峽校區學生會維護，法規由各主管單位自行維護，三峽校區學生議會的議事資料由其秘書處負責管理與維護。
+本儲存庫的資料，學生代表名冊由三峽校區學生會維護，法規由各主管單位自行維護（共通與三峽校區法規備份自三峽校區學生議會的法規資料庫），三峽校區學生議會的議事資料由其秘書處負責管理與維護。
 
 自動化腳本之調整或系統架構變更，由學生自治會的會網小組處理。

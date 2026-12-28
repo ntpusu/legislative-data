@@ -21,8 +21,8 @@ This repository uses a flat structure, divided into three main parts: automated 
   - `bill_latestTerm.json`: Bill data for the latest term.
   - `bill_pastTerms.json`: Archived bill data from previous terms.
   - `committeeReports.json`: Policy recommendation reports from each committee and Student Union responses.
-  - `bylaw-list.json`: List of self-governance regulations.
-  - `bylaws/**.md`: Plain-text files of self-governance regulations.
+  - `statute-list.json`: List of self-governance statutes.
+  - `statutes/**.md`: Plain-text files of self-governance statutes (a backup, see below).
   - `representatives.json`: Rosters of student representatives for each meeting, seating distribution, and member assignments.
 
 ## Automated Workflow Mechanism
@@ -30,6 +30,15 @@ This repository uses a flat structure, divided into three main parts: automated 
 This project leverages GitHub Actions for automated data maintenance. Scheduled tasks periodically run the programs in the `scripts/` directory to automatically fetch and process the latest parliamentary content from Google Workplaces.
 
 When a script detects substantive changes through comparison, GitHub Actions automatically writes the changes to the JSON files in the `data/` directory and generates a commit pushed to this repository, keeping the database consistently up to date and reducing the cost of manual maintenance.
+
+### Statutes Backup
+
+`data/statutes/` is a backup, **not official data**. The officially promulgated versions prevail.
+
+- University-wide and Sanxia Campus statutes are backed up daily from the Sanxia Campus Student Parliament's [statute database](https://ntpusp.github.io/Parliamentspage/Law/). Statutes of departmental student associations are out of scope.
+- Taipei Campus statutes (`4301`, `4302`, `5105`) and the draft (`6999`) are not updated automatically.
+- Files are named after our four-digit statute codes. `parliamentCode` in the front matter is the code used by the Student Parliament's database (e.g. `L013`). Files without `parliamentCode` are never updated automatically.
+- A statute newly added by the Student Parliament is first saved under its own code (e.g. `L049.md`) with a warning in GitHub Actions. Assign a four-digit code and rename the file; the next backup will add it to `statute-list.json`.
 
 ## System Integration and Data Access
 
@@ -46,6 +55,6 @@ Since this repository is updated daily, after each data update GitHub Actions au
 
 ## Maintainers
 
-Regarding the data in this repository, the rosters of student representatives are maintained by the Sanxia Campus Student Union, the regulations are maintained by their respective competent units, and the parliamentary data of the Sanxia Campus Student Parliament is managed and maintained by its Secretariat.
+Regarding the data in this repository, the rosters of student representatives are maintained by the Sanxia Campus Student Union, the statutes are maintained by their respective competent units (university-wide and Sanxia Campus statutes are backed up from the Student Parliament's statute database), and the parliamentary data of the Sanxia Campus Student Parliament is managed and maintained by its Secretariat.
 
 Adjustments to automated scripts or changes to the system architecture are handled by the Website Team of the NTPUSU.

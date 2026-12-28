@@ -1,0 +1,100 @@
+# .github/workflows/fetch-statutes.yml
+#
+# 從三峽校區學生議會的法規資料庫備份共通法規與三峽校區法規（僅供備查，不是正式資料）
+#
+# 觸發時機：
+#   1. 自動執行：每天凌晨 2:30（臺北時間）
+#   2. 在 GitHub Actions 頁面手動按下 "Run workflow" 按鈕
+#   3. 網站後台透過 GitHub API 觸發（repository_dispatch，event type: refresh-statutes）
+
+name: 法規備份
+
+permissions:
+  contents: write
+
+on:
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: '觸發原因（選填，僅供紀錄）'
+        required: false
+        default: ''
+
+  schedule:
+    # 每天 UTC 18:30（臺北時間凌晨 2:30）
+    - cron: '30 18 * * *'
+
+  repository_dispatch:
+    types: [refresh-statutes]
+
+concurrency:
+  group: fetch-statutes
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. 取得現行程式碼
+        uses: actions/checkout@v7
+        with:
+          # 稍後需要 git pull --rebase
+          fetch-depth: 0
+
+      - name: 2. 安裝 pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: 3. 設定 Node.js 環境
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: 'pnpm'
+
+      - name: 4. 安裝相依套件
+        run: pnpm install --frozen-lockfile
+
+      - name: 5. 備份法規
+        # 端點無法讀取或資料異常時會直接失敗，不會寫入任何檔案
+        run: node scripts/fetchStatutes.mjs
+
+      - name: 6. Commit, Push
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_REASON: ${{ github.event.inputs.reason }}
+          TRIGGERED_BY: ${{ github.event.client_payload.triggered_by }}
+          TRIGGERED_BY_SITE: ${{ github.event.client_payload.triggered_by_site }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add data/statutes data/statute-list.json
+          if git diff --staged --quiet; then
+            echo "法規沒有異動。"
+            exit 0
+          fi
+
+          CHANGED_FILES=$(git diff --name-only --staged)
+
+          if [ "$EVENT_NAME" = "schedule" ]; then
+            COMMIT_BODY="觸發原因：定期自動執行"
+          elif [ "$EVENT_NAME" = "repository_dispatch" ]; then
+            if [ -n "$TRIGGERED_BY" ]; then
+              COMMIT_BODY="由「${TRIGGERED_BY}」透過「${TRIGGERED_BY_SITE}」的 API 觸發"
+            else
+              COMMIT_BODY="透過 API 觸發"
+            fi
+          elif [ -n "$INPUT_REASON" ]; then
+            COMMIT_BODY="使用者手動更新，並註明事由為「${INPUT_REASON}」。"
+          else
+            COMMIT_BODY="使用者手動更新，未註明事由。"
+          fi
+
+          git commit -m "data(statutes): 從學生議會法規資料庫備份法規" -m "$COMMIT_BODY"
+          git pull --rebase
+          git push
+
+          echo "清除 jsDelivr 快取..."
+          for file in $CHANGED_FILES; do
+            curl -sS "https://purge.jsdelivr.net/gh/ntpusu/legislative-data@main/$file" || true
+          done
